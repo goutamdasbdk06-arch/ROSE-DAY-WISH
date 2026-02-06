@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Rose Day My Jalebi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  height:100%;
+  overflow:hidden;
+  font-family:"Segoe UI",sans-serif;
+  background:radial-gradient(circle at top,#2a001f,#070009);
+  color:#fff;
+}
+canvas{display:block}
+
+#overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+  padding:24px;
+  pointer-events:none;
+}
+
+h1{
+  font-size:2.3rem;
+  margin-bottom:14px;
+  color:#ff9ac2;
+  text-shadow:0 0 22px #ff9ac2;
+}
+
+#textBox{
+  max-width:720px;
+  min-height:180px;
+  font-size:1.05rem;
+  line-height:1.8;
+  text-align:center;
+  background:rgba(0,0,0,0.45);
+  padding:22px;
+  border-radius:22px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 0 40px rgba(255,154,194,0.35);
+}
+
+#finalLine{
+  margin-top:14px;
+  font-size:1.15rem;
+  color:#ffd1e6;
+  opacity:0;
+  transition:opacity 2s ease;
+}
+</style>
+</head>
+
+<body>
+<canvas id="c"></canvas>
+
+<div id="overlay">
+  <h1>Happy Rose Day, My Jalebi 😚💗</h1>
+  <div id="textBox"></div>
+  <div id="finalLine">— Yours, always. Rabbit</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+const canvas=document.getElementById("c");
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,1000);
+camera.position.z=9;
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(devicePixelRatio);
+
+scene.add(new THREE.AmbientLight(0xffc1d9,0.9));
+const light=new THREE.PointLight(0xff9ac2,1.7);
+light.position.set(6,6,6);
+scene.add(light);
+
+// 🌹 ROSE BLOOM
+const roseMat=new THREE.MeshStandardMaterial({
+  color:0xff7fb3,
+  roughness:0.35,
+  metalness:0.25
+});
+
+const roseGroup=new THREE.Group();
+for(let l=0;l<3;l++){
+  const pts=[];
+  for(let i=0;i<30;i++){
+    pts.push(new THREE.Vector2(
+      Math.sin(i*0.22)*(0.4+l*0.15)+0.15,
+      i*0.13
+    ));
+  }
+  const geo=new THREE.LatheGeometry(pts,64);
+  const mesh=new THREE.Mesh(geo,roseMat);
+  mesh.scale.setScalar(0.3);
+  mesh.position.y=l*0.15;
+  roseGroup.add(mesh);
+}
+roseGroup.rotation.x=Math.PI;
+scene.add(roseGroup);
+
+let bloom=0;
+
+// 🌸 PETALS
+const petals=[];
+const petalGeo=new THREE.PlaneGeometry(0.38,0.38);
+
+for(let i=0;i<80;i++){
+  const petal=new THREE.Mesh(
+    petalGeo,
+    new THREE.MeshStandardMaterial({
+      color:0xffb6d5,
+      transparent:true,
+      opacity:0.85,
+      side:THREE.DoubleSide
+    })
+  );
+  petal.position.set(
+    (Math.random()-0.5)*12,
+    Math.random()*8,
+    (Math.random()-0.5)*10
+  );
+  petal.rotation.set(
+    Math.random()*Math.PI,
+    Math.random()*Math.PI,
+    Math.random()*Math.PI
+  );
+  petals.push(petal);
+  scene.add(petal);
+}
+
+// ✨ SPARKLES ON TOUCH
+addEventListener("click",e=>{
+  const sparkle=new THREE.Mesh(
+    new THREE.SphereGeometry(0.05,12,12),
+    new THREE.MeshStandardMaterial({color:0xffcce6})
+  );
+  sparkle.position.set(
+    (Math.random()-0.5)*2,
+    Math.random()*2,
+    (Math.random()-0.5)*2
+  );
+  scene.add(sparkle);
+  setTimeout(()=>scene.remove(sparkle),1200);
+});
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(bloom<1){
+    bloom+=0.002;
+    roseGroup.children.forEach((m,i)=>{
+      m.scale.setScalar(0.3 + bloom*(1-i*0.15));
+    });
+  }
+
+  roseGroup.rotation.y+=0.002;
+
+  petals.forEach(p=>{
+    p.position.y-=0.018;
+    p.rotation.z+=0.01;
+    if(p.position.y<-4){p.position.y=7;}
+  });
+
+  renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+// ✍️ TYPING TEXT
+const message=`This rose blooms slowly, just like my feelings for you — quietly, gently, and with purpose. Every petal carries the warmth you bring into my life, every soft glow reminds me how safe and beautiful everything feels with you.
+
+You make ordinary moments feel special without even trying. On this Rose Day, I want you to know that choosing you is the easiest and most natural thing my heart has ever done.`;
+
+const box=document.getElementById("textBox");
+let i=0;
+function typeText(){
+  if(i<message.length){
+    box.innerHTML+=message.charAt(i)==="\n"?"<br><br>":message.charAt(i);
+    i++;
+    setTimeout(typeText,35);
+  }else{
+    document.getElementById("finalLine").style.opacity=1;
+  }
+}
+typeText();
+</script>
+</body>
+</html>
